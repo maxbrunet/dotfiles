@@ -100,6 +100,9 @@
           bun = final.unstable.bun;
           opencode = final.unstable.opencode;
         };
+        # https://github.com/NixOS/nixpkgs/pull/601512
+        # https://github.com/NixOS/nixpkgs/pull/607619
+        rea = final.unstable.rea.override { nodejs = final.unstable.nodejs_24; };
         vimPlugins = prev.vimPlugins.extend (
           _: _: {
             AstroNvim = prev.vimUtils.buildVimPlugin {

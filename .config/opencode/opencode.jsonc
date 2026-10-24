@@ -43,6 +43,15 @@
     "uv": { "disabled": true },
     "shfmt": { "disabled": true },
   },
+  "mcp": {
+    "servers": {
+      "rea": {
+        "type": "local",
+        "command": ["rea", "mcp"],
+        "disabled": true,
+      },
+    },
+  },
   "permissions": [
     { "action": "external_directory", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "*", "effect": "ask" },

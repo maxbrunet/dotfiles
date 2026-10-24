@@ -112,6 +112,14 @@ in
           + ")";
         idPrefix = "google";
       };
+      rea = {
+        path =
+          let
+            pkg = pkgs.rea;
+          in
+          "${pkg}/share/skills/${pkg.pname}";
+        filter.maxDepth = 1;
+      };
     };
     skills.enableAll = true;
     targets.opencode.enable = true;
