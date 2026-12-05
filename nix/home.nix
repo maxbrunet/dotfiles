@@ -478,8 +478,6 @@ in
   xdg.userDirs = lib.mkIf stdenv.isLinux {
     enable = true;
     createDirectories = true;
-    # Until bumping `home.stateVersion` to "26.05" or greater is confirmed safe.
-    setSessionVariables = false;
   };
 
   # This value determines the Home Manager release that your
@@ -490,5 +488,5 @@ in
   # You can update Home Manager without changing this value. See
   # the Home Manager release notes for a list of state version
   # changes in each release.
-  home.stateVersion = "25.05";
+  home.stateVersion = "26.05";
 }
