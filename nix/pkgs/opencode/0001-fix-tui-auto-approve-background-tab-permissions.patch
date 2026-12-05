@@ -1,4 +1,4 @@
-From 392c7cfb150dd9f7e44e8c76c264432ae5e3a7c6 Mon Sep 17 00:00:00 2001
+From 8ea3155d89845591112a794eb310cf46cad30832 Mon Sep 17 00:00:00 2001
 From: Maor Lipchuk <7034637+maorlipchuk@users.noreply.github.com>
 Date: Thu, 5 Nov 2026 11:55:18 +0200
 Subject: [PATCH 1/2] fix(tui): auto-approve background tab permissions
@@ -78,10 +78,10 @@ index 032655c271be..6e2c37578239 100644
    const afterFrame = () => {
      // The native writer can still be flushing the frame when FRAME fires. Keep OSC probes behind visible app output.
 diff --git a/packages/tui/src/routes/session/index.tsx b/packages/tui/src/routes/session/index.tsx
-index 33bd34340ec9..72ae8b6b4783 100644
+index fb3573801bcb..b7cadec9a6cb 100644
 --- a/packages/tui/src/routes/session/index.tsx
 +++ b/packages/tui/src/routes/session/index.tsx
-@@ -266,24 +266,6 @@ export function Session(props: {
+@@ -267,24 +267,6 @@ export function Session(props: {
    const toast = useToast()
    const restorePrompt = usePromptRestore()
    const client = useClient()
@@ -342,7 +342,7 @@ index 000000000000..c021a1b726f1
 +  expect(setup.replies).toEqual([{ sessionID: "child", requestID: "per_pending_child", decision: "once" }])
 +})
 
-From 83b46a8e02475062c651132dbd10089ed2d40240 Mon Sep 17 00:00:00 2001
+From 1493ac46608d918b1ebd233e8eb2b5d562b38dc0 Mon Sep 17 00:00:00 2001
 From: Maor Lipchuk <7034637+maorlipchuk@users.noreply.github.com>
 Date: Thu, 5 Nov 2026 12:46:53 +0200
 Subject: [PATCH 2/2] test(tui): simplify background autoaccept coverage

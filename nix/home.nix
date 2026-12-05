@@ -8,6 +8,7 @@
 
 let
   inherit (pkgs) stdenv;
+  inherit (stdenv.hostPlatform) isDarwin isLinux;
 
   astGrepConfig = (pkgs.formats.yaml { }).generate "sgconfig.yml" {
     customLanguages.jsonnet = {
@@ -30,10 +31,10 @@ in
     ".librewolf/librewolf.overrides.cfg" = {
       source = ../.librewolf/librewolf.overrides.cfg;
     };
-    ".local/bin/brightness.sh" = lib.mkIf stdenv.isLinux {
+    ".local/bin/brightness.sh" = lib.mkIf isLinux {
       source = ../.local/bin/brightness.sh;
     };
-    ".local/bin/volume.sh" = lib.mkIf stdenv.isLinux {
+    ".local/bin/volume.sh" = lib.mkIf isLinux {
       source = ../.local/bin/volume.sh;
     };
     "sgconfig.yml" = {
@@ -42,7 +43,7 @@ in
     ".zshrc" = {
       source = ../.zshrc;
     };
-    "Library/Application Support/ast-grep/trusted-configs.json" = lib.mkIf stdenv.isDarwin {
+    "Library/Application Support/ast-grep/trusted-configs.json" = lib.mkIf isDarwin {
       text = builtins.toJSON [ "${astGrepConfig}" ];
     };
   };
@@ -88,7 +89,7 @@ in
       gh-stack = {
         path =
           let
-            pkg = pkgs.unstable.gh-stack;
+            pkg = pkgs.gh-stack;
           in
           "${pkg}/share/skills/${pkg.pname}";
         filter.maxDepth = 1;
@@ -119,7 +120,7 @@ in
       };
     };
     skills.enableAll = true;
-    targets.cursor.enable = stdenv.isDarwin;
+    targets.cursor.enable = isDarwin;
     targets.opencode.enable = true;
   };
 
@@ -145,7 +146,7 @@ in
     "gh/extensions" =
       let
         extensions = [
-          pkgs.unstable.gh-stack
+          pkgs.gh-stack
         ];
       in
       {
@@ -184,7 +185,7 @@ in
     "ast-grep/outline/jsonnet.yml" = {
       source = ../.config/ast-grep/outline/jsonnet.yml;
     };
-    "ast-grep/trusted-configs.json" = lib.mkIf stdenv.isLinux {
+    "ast-grep/trusted-configs.json" = lib.mkIf isLinux {
       text = builtins.toJSON [ "${astGrepConfig}" ];
     };
     "azure/config" = {
@@ -193,13 +194,13 @@ in
     "cortexkit" = {
       source = ../.config/cortexkit;
     };
-    dunst = lib.mkIf stdenv.isLinux {
+    dunst = lib.mkIf isLinux {
       source = ../.config/dunst;
     };
-    "gtk-3.0/settings.ini" = lib.mkIf stdenv.isLinux {
+    "gtk-3.0/settings.ini" = lib.mkIf isLinux {
       source = ../.config/gtk-3.0/settings.ini;
     };
-    "gtk-4.0/settings.ini" = lib.mkIf stdenv.isLinux {
+    "gtk-4.0/settings.ini" = lib.mkIf isLinux {
       source = ../.config/gtk-4.0/settings.ini;
     };
     "npm" = {
@@ -224,25 +225,25 @@ in
     pypoetry = {
       source = ../.config/pypoetry;
     };
-    "sway" = lib.mkIf stdenv.isLinux {
+    "sway" = lib.mkIf isLinux {
       source = ../.config/sway;
     };
     "tinted-theming/theme_name" = {
       text = "google-dark";
     };
-    "uv" = lib.mkIf stdenv.isLinux {
+    "uv" = lib.mkIf isLinux {
       source = ../.config/uv;
     };
-    "waybar" = lib.mkIf stdenv.isLinux {
+    "waybar" = lib.mkIf isLinux {
       source = ../.config/waybar;
     };
-    "wofi" = lib.mkIf stdenv.isLinux {
+    "wofi" = lib.mkIf isLinux {
       source = ../.config/wofi;
     };
-    "xdg-terminals.list" = lib.mkIf stdenv.isLinux {
+    "xdg-terminals.list" = lib.mkIf isLinux {
       source = ../.config/xdg-terminals.list;
     };
-    "xfce4/helpers.rc" = lib.mkIf stdenv.isLinux {
+    "xfce4/helpers.rc" = lib.mkIf isLinux {
       source = ../.config/xfce4/helpers.rc;
     };
     "zellij" = {
@@ -250,20 +251,14 @@ in
     };
   };
 
-  services.podman = lib.mkIf stdenv.isDarwin {
+  services.podman = lib.mkIf isDarwin {
     enable = true;
     machines = {
       podman-machine-default = {
         autoStart = true;
         cpus = 4;
-        image = "docker://quay.io/podman/machine-os@sha256:2a3824f94f588b6724c3ef5320aca7dcac41876cfee80fc16c9c9621868fcf02";
+        image = "docker://quay.io/podman/machine-os@sha256:d8bfbf2dbf269571afa85b59c0280789c32021eea0a8a3947e3e0560fd214e8b";
         memory = 4096;
-        # https://github.com/nix-community/home-manager/pull/9368
-        volumes = [
-          "/Users:/Users"
-          "/private:/private"
-          "/var/folders:/var/folders"
-        ];
       };
     };
     useDefaultMachine = false;
@@ -313,7 +308,7 @@ in
       };
   };
 
-  targets.darwin.defaults = lib.mkIf stdenv.isDarwin {
+  targets.darwin.defaults = lib.mkIf isDarwin {
     "com.apple.AppleMultitouchTrackpad" = {
       Clicking = true;
     };
@@ -475,7 +470,7 @@ in
     };
   };
 
-  xdg.userDirs = lib.mkIf stdenv.isLinux {
+  xdg.userDirs = lib.mkIf isLinux {
     enable = true;
     createDirectories = true;
   };

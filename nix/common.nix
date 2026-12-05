@@ -5,7 +5,7 @@
     amazon-ecr-credential-helper
     android-tools
     argocd
-    unstable.ast-grep
+    ast-grep
     aws-vault
     awscli2
     azure-cli
@@ -77,8 +77,8 @@
       patches = (prev.patches or [ ]) ++ [
         # https://github.com/anomalyco/opencode/pull/62043
         ./pkgs/opencode/0001-fix-tui-auto-approve-background-tab-permissions.patch
-        # https://github.com/anomalyco/opencode/pull/56906
-        ./pkgs/opencode/0002-fix-session-keep-permission-prompts-in-subagent-views.patch
+        # https://github.com/anomalyco/opencode/pull/65820
+        ./pkgs/opencode/0002-fix-tui-keep-permission-prompts-in-subagent-views.patch
       ];
     }))
     perl
@@ -121,7 +121,7 @@
     ripgrep
     unstable.ruff
     rustup
-    unstable.scaleway-cli
+    scaleway-cli
     shellcheck
     shfmt
     solo2-cli
@@ -144,7 +144,7 @@
     yq-go
     zellij
     zsh-autosuggestions
-    (unstable.zsh-completions.overrideAttrs {
+    (zsh-completions.overrideAttrs {
       installPhase = ''
         functions=(
           _direnv

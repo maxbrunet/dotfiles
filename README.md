@@ -75,63 +75,65 @@ My dotfiles collection for a flawless workflow. Starring `zsh`, `nvim`, `zellij`
    sudo mv /etc/nix/nix.conf /etc/nix/nix.conf.orig
    ```
 
-6. Install [Command Line Tools for Xcode](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/#Install-the-Command-Line-Tools-package-in-Terminal) (required by Homebrew)
+5. Install [Command Line Tools for Xcode](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/#Install-the-Command-Line-Tools-package-in-Terminal) (required by Homebrew)
 
    ```shell
    xcode-select --install
    ```
 
-5. Install [Rosetta](https://support.apple.com/en-ca/102527):
+6. Install [Rosetta](https://support.apple.com/en-ca/102527):
 
    ```shell
    softwareupdate --install-rosetta --agree-to-license
    ```
 
-6. Install [nix-darwin](https://daiderd.com/nix-darwin/):
+7. Install [nix-darwin](https://daiderd.com/nix-darwin/):
 
    ```shell
    nix --extra-experimental-features 'flakes nix-command' build ".#darwinConfigurations.$(scutil --get LocalHostName).system"
    ./result/sw/bin/darwin-rebuild switch
    ```
 
-7. Change login shell to Nix's Zsh:
+8. Change login shell to Nix's Zsh:
 
    ```shell
    chsh -s /run/current-system/sw/bin/zsh maxime
    ```
 
-8. Log out and log back in to load the new shell profiles installed by nix-darwin (possibly restart)
+9. Log out and log back in to load the new shell profiles installed by nix-darwin (possibly restart)
 
-9. Git should now be available, fetch the Git tracking data:
+10. Git should now be available, fetch the Git tracking data:
 
-   ```shell
-   cd /etc/nix-darwin
-   git init
-   git remote add --fetch origin https://git@github.com/maxbrunet/dotfiles.git
-   git reset origin/HEAD
-   git remote set-url origin git@github.com:maxbrunet/dotfiles.git
-   ```
+    ```shell
+    cd /etc/nix-darwin
+    git init
+    git remote add --fetch origin https://git@github.com/maxbrunet/dotfiles.git
+    git reset origin/HEAD
+    git remote set-url origin git@github.com:maxbrunet/dotfiles.git
+    ```
 
-   ```
+    ```
 
-10. Configure SSH client:
+    ```
 
-   ```shell
-   ssh-keygen -t ed25519 -a 100
-   cat >>~/.ssh/config <<EOF
-   Host *
-     SetEnv LC_ALL=C
-     UseKeychain yes
-   EOF
-   ```
+11. Configure SSH client:
 
-11. Set up Podman machine for k3d:
+    ```shell
+    ssh-keygen -t ed25519 -a 100
+    cat >>~/.ssh/config <<EOF
+    Host *
+      SetEnv LC_ALL=C
+      UseKeychain yes
+    EOF
+    ```
 
-   ```shell
-   # https://github.com/k3d-io/k3d/issues/1082
-   podman machine ssh bash -e <<EOF
-   echo 'Delegate=cpuset' | sudo tee -a /etc/systemd/system/user@.service.d/delegate.conf
-   sudo systemctl daemon-reload
-   sudo systemctl restart user@\${UID}
-   EOF
-   ```
+12. Set up Podman machine for k3d:
+
+    ```shell
+    # https://github.com/k3d-io/k3d/issues/1082
+    podman machine ssh bash -e <<EOF
+    echo 'Delegate=cpuset' | sudo tee -a /etc/systemd/system/user@.service.d/delegate.conf
+    sudo systemctl daemon-reload
+    sudo systemctl restart user@\${UID}
+    EOF
+    ```

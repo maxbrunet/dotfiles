@@ -51,12 +51,14 @@ package_src() {
 }
 
 update_args=(--file "${WRAPPER}" --version-regex '^v(\d+\.\d+\.\d+)$')
-old_lock="$(sha256sum <"$(package_src)/bun.lock")"
+old_src="$(package_src)"
+old_lock="$(sha256sum <"${old_src}/bun.lock")"
 
 # Update the version and source hash first, without rebuilding node_modules.
 nix-update "${update_args[@]}" opencode-magic-context
 
-new_lock="$(sha256sum <"$(package_src)/bun.lock")"
+new_src="$(package_src)"
+new_lock="$(sha256sum <"${new_src}/bun.lock")"
 
 # Only rebuild node_modules when bun.lock changed.
 if [[ "${old_lock}" != "${new_lock}" ]]; then

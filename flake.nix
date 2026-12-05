@@ -2,17 +2,17 @@
   description = "My NixOS configuration: A Mix of Nix and Max";
 
   inputs = {
-    nixos.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixos.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixos-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixos-hardware.url = "github:NixOS/nixos-hardware";
     nixos-hardware.inputs.nixpkgs.follows = "nixos";
-    nixpkgs-darwin.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    darwin.url = "github:lnl7/nix-darwin/nix-darwin-26.05";
-    darwin.inputs.nixpkgs.follows = "nixpkgs-darwin";
+    darwin.url = "github:lnl7/nix-darwin/nix-darwin-26.11";
+    darwin.inputs.nixpkgs.follows = "nixpkgs";
     disko.url = "github:nix-community/disko/v1.13.0";
     disko.inputs.nixpkgs.follows = "nixos";
-    home-manager.url = "github:nix-community/home-manager/release-26.05";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
     home-manager.inputs.nixpkgs.follows = "nixos";
     agent-skills.url = "github:Kyure-A/agent-skills-nix";
     agent-skills.inputs.nixpkgs.follows = "nixos";
@@ -55,7 +55,7 @@
       flake = false;
     };
     compound-engineering-plugin = {
-      url = "github:EveryInc/compound-engineering-plugin/compound-engineering-v3.38.3";
+      url = "github:EveryInc/compound-engineering-plugin/compound-engineering-v3.40.0";
       flake = false;
     };
     google-skills = {
@@ -93,7 +93,7 @@
       inherit (nixos) lib;
       overlayPkgs = final: prev: {
         # https://github.com/NixOS/nixpkgs/issues/507531
-        direnv = prev.direnv.overrideAttrs { doCheck = !prev.stdenv.isDarwin; };
+        direnv = prev.direnv.overrideAttrs { doCheck = !prev.stdenv.hostPlatform.isDarwin; };
         opencode-magic-context = final.callPackage ./nix/pkgs/opencode-magic-context {
           # Unstable provides bun >= 1.4.0 and the opencode canonicalization
           # scripts of the version in use
@@ -141,68 +141,6 @@
           }
         );
       };
-      # macOS seatbelt caps the sandbox profile for derivations that aggregate
-      # the whole package set (https://github.com/NixOS/nix/issues/16613;
-      # originally https://github.com/NixOS/nix/issues/4119). Exempt only
-      # those, so `sandbox = "relaxed"` (nix/darwin.nix) still sandboxes
-      # everything else.
-      #
-      # Exemptions match marker attributes rather than derivation `name`s:
-      # forcing arbitrary names here evaluates lazily-recursive nixpkgs names
-      # too early (rustc's `pname` on Darwin).
-      darwinSandboxOverlay =
-        final: prev:
-        prev.lib.optionalAttrs prev.stdenv.isDarwin {
-          buildEnv =
-            args:
-            let
-              drv = prev.buildEnv args;
-            in
-            if
-              builtins.elem (args.name or "") [
-                "home-manager-applications"
-                "home-manager-fonts"
-                "home-manager-path"
-                "system-applications"
-                "system-path"
-              ]
-            then
-              drv.overrideAttrs (_: {
-                __noChroot = true;
-              })
-            else
-              drv;
-
-          # nix-darwin's `darwin-system` toplevel, identified by its
-          # `activationScript` attribute.
-          stdenvNoCC = prev.stdenvNoCC // {
-            mkDerivation =
-              args:
-              let
-                drv = prev.stdenvNoCC.mkDerivation args;
-              in
-              if args ? activationScript then
-                drv.overrideAttrs (_: {
-                  __noChroot = true;
-                })
-              else
-                drv;
-          };
-
-          # nix-darwin's `etc` and home-manager's generation build via
-          # runCommand with exactly `{ preferLocalBuild = true; }`.
-          runCommand =
-            name: env: cmd:
-            let
-              drv = prev.runCommand name env cmd;
-            in
-            if builtins.attrNames env == [ "preferLocalBuild" ] && env.preferLocalBuild then
-              drv.overrideAttrs (_: {
-                __noChroot = true;
-              })
-            else
-              drv;
-        };
       allowUnfreePredicate =
         pkg:
         builtins.elem (nixos.lib.getName pkg) [
@@ -230,7 +168,6 @@
         nixpkgs.overlays = [
           (unstableOverlayFrom unstable)
           overlayPkgs
-          darwinSandboxOverlay
         ];
       };
       baseModules = [

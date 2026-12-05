@@ -266,8 +266,7 @@ in
   services.dnscrypt-proxy.enable = true;
 
   services.fwupd.enable = true;
-  # https://github.com/fwupd/fwupd/pull/10479
-  services.fwupd.package = pkgs.unstable.fwupd;
+  services.fwupd.package = pkgs.fwupd;
 
   services.gnome.gcr-ssh-agent.enable = true;
   services.gnome.gnome-keyring.enable = true;
@@ -330,7 +329,9 @@ in
     shell = pkgs.zsh;
   };
 
-  virtualisation.containers.registries.search = [ "docker.io" ];
+  virtualisation.containers.registries.settings = {
+    unqualified-search-registries = [ "docker.io" ];
+  };
 
   virtualisation.podman.enable = true;
   virtualisation.podman.dockerCompat = true;

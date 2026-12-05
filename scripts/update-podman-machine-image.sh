@@ -3,7 +3,7 @@
 #! nix develop --ignore-env --impure --expr ``
 #! nix let
 #! nix   flake = builtins.getFlake (toString ./..);
-#! nix   pkgs = flake.inputs.nixpkgs-darwin.legacyPackages.${builtins.currentSystem};
+#! nix   pkgs = flake.inputs.nixpkgs.legacyPackages.${builtins.currentSystem};
 #! nix   inherit (pkgs) lib;
 #! nix in
 #! nix pkgs.mkShell {

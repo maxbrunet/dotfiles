@@ -172,7 +172,8 @@ discover_inputs() {
   listing="$(
     flake-edit list --format json \
       | jq -r '
-        to_entries[]
+        .inputs
+        | to_entries[]
         | .value.url as $u
         | (($u | fromjson?) // $u) as $url
         | select($url | test("^github:[^/]+/[^/]+/.+$"))

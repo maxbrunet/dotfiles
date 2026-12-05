@@ -11,12 +11,12 @@
     };
   };
   "aerial.nvim" = {
-    version = "v4.0.0";
+    version = "v4.1.0";
     src = fetchFromGitHub {
       owner = "stevearc";
       repo = "aerial.nvim";
-      rev = "v4.0.0";
-      hash = "sha256-rFVYNwNkIYqJxH6bSNmXJ/e2T919NTeH+Uz1nF/JC+0=";
+      rev = "v4.1.0";
+      hash = "sha256-oPPaRzM9aKHFPykaLk1TfbZiweoIzBNYd27lF0kPNcE=";
     };
   };
   "astrocore" = {

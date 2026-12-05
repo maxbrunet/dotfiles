@@ -4,7 +4,6 @@
 #! nix let
 #! nix   flake = builtins.getFlake (toString ../../..);
 #! nix   pkgs = flake.inputs.nixos.legacyPackages.${builtins.currentSystem};
-#! nix   unstable = flake.inputs."nixos-unstable".legacyPackages.${builtins.currentSystem};
 #! nix   grammar = pkgs.tree-sitter-grammars.tree-sitter-jsonnet;
 #! nix   sgconfig = (pkgs.formats.yaml { }).generate "sgconfig.yml" {
 #! nix     customLanguages.jsonnet = {
@@ -23,7 +22,7 @@
 #! nix     SGCONFIG = "${sgconfig}";
 #! nix   };
 #! nix   packages = with pkgs; [
-#! nix     unstable.ast-grep
+#! nix     ast-grep
 #! nix     bats
 #! nix     diffutils
 #! nix     jq

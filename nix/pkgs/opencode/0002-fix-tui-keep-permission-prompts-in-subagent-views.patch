@@ -1,0 +1,262 @@
+From 3302eb0f24e8994307406707b15c5653b489cb70 Mon Sep 17 00:00:00 2001
+From: Iheb Eddine BADRANI <ihebeddine@badrani.xyz>
+Date: Mon, 23 Nov 2026 10:13:08 +0100
+Subject: [PATCH] fix(tui): keep permission prompts in subagent views
+
+---
+ packages/tui/src/routes/session/index.tsx     | 23 +++--
+ packages/tui/src/util/session.ts              | 27 ++++++
+ .../test/session-subagent-navigation.test.tsx | 94 +++++++++++++++++++
+ packages/tui/test/util/session.test.ts        | 47 +++++++++-
+ 4 files changed, 181 insertions(+), 10 deletions(-)
+
+diff --git a/packages/tui/src/routes/session/index.tsx b/packages/tui/src/routes/session/index.tsx
+index e4f789a..b0cbfc4 100644
+--- a/packages/tui/src/routes/session/index.tsx
++++ b/packages/tui/src/routes/session/index.tsx
+@@ -128,6 +128,7 @@ import { createDelayedPresence } from "../../util/delayed-presence"
+ import { SessionLocationMissing } from "./location-missing"
+ import { isRecord } from "../../util/record"
+ import { parseTodos } from "../../util/todo"
++import { sessionTreeIDs } from "../../util/session"
+ import { createHistoryPrepend } from "./history"
+ import { context, use, type PendingAction } from "./render-context"
+ import { INLINE_TOOL_ICON_WIDTH, InlineToolRow, ReasoningPart, TextPart, toolDisplay } from "./message-parts"
+@@ -204,20 +205,24 @@ export function Session(props: {
+     epilogue.session({ title, sessionID: session()?.id })
+   })
+   onCleanup(() => epilogue.session())
+-  const descendantSessionIDs = createMemo(() => {
+-    if (session()?.parentID) return []
+-    return data.session.family(route.sessionID).filter((id) => id !== route.sessionID)
+-  })
+-  const permissions = createMemo(() => {
+-    return [route.sessionID, ...descendantSessionIDs()].flatMap(
+-      (sessionID) => data.session.permission.list(sessionID) ?? [],
++  const treeSessionIDs = createMemo(() => {
++    const currentID = route.sessionID
++    const family = data.session.family(currentID)
++    const known = family.includes(currentID) ? family : [currentID, ...family]
++    return sessionTreeIDs(
++      known.map((id) => ({ id, parentID: data.session.get(id)?.parentID })),
++      currentID,
+     )
+   })
++  const descendantSessionIDs = createMemo(() => treeSessionIDs().filter((id) => id !== route.sessionID))
++  // Retain the viewed session and its descendants, keeping ancestors and siblings isolated.
++  const permissions = createMemo(() =>
++    treeSessionIDs().flatMap((sessionID) => data.session.permission.list(sessionID) ?? []),
++  )
+   const promptedPermissions = createMemo(() => (local.permission.mode === "autoaccept" ? [] : permissions()))
+   const forms = createMemo(() => {
+     const global = data.session.form.list("global", location()) ?? []
+-    if (session()?.parentID) return global
+-    return [route.sessionID, ...descendantSessionIDs()]
++    return treeSessionIDs()
+       .flatMap((sessionID) => data.session.form.list(sessionID) ?? [])
+       .concat(global)
+   })
+diff --git a/packages/tui/src/util/session.ts b/packages/tui/src/util/session.ts
+index 1c881d8..86d0f04 100644
+--- a/packages/tui/src/util/session.ts
++++ b/packages/tui/src/util/session.ts
+@@ -43,6 +43,33 @@ export function sessionFamily<T extends SessionNode>(sessions: readonly T[], ses
+   return walk(root(current).id, [])
+ }
+
++// The viewed session plus descendants. Ancestors and siblings stay out so a
++// subagent view does not inherit the parent's blockers, but its own requests
++// remain visible and auto-acceptable.
++export function sessionTreeIDs<T extends SessionNode>(sessions: readonly T[], sessionID: string) {
++  const children = new Map<string, string[]>()
++  for (const session of sessions) {
++    if (!session.parentID) continue
++    const list = children.get(session.parentID)
++    if (list) {
++      list.push(session.id)
++      continue
++    }
++    children.set(session.parentID, [session.id])
++  }
++
++  const ids = [sessionID]
++  const seen = new Set([sessionID])
++  for (const id of ids) {
++    for (const child of children.get(id) ?? []) {
++      if (seen.has(child)) continue
++      seen.add(child)
++      ids.push(child)
++    }
++  }
++  return ids
++}
++
+ export function contextUsage(
+   messages: ReadonlyArray<SessionMessageInfo>,
+   models: ReadonlyArray<ModelInfo> | undefined,
+diff --git a/packages/tui/test/session-subagent-navigation.test.tsx b/packages/tui/test/session-subagent-navigation.test.tsx
+index 46267a7..d06b536 100644
+--- a/packages/tui/test/session-subagent-navigation.test.tsx
++++ b/packages/tui/test/session-subagent-navigation.test.tsx
+@@ -42,3 +42,97 @@ test("Home and End navigate a subagent transcript", async () => {
+   setup.mockInput.pressKey("END")
+   expect(await setup.waitForFrame((frame) => frame.includes("Message 19"))).not.toContain("Message 0")
+ })
++
++test("displays form question when viewing a subagent session with pending forms", async () => {
++  const session = {
++    id: "ses_subagent_form",
++    parentID: "ses_parent",
++    title: "Subagent Task",
++    agent: "general",
++    projectID: "proj_test",
++    location: { directory },
++    cost: 0,
++    tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
++    time: { created: 0, updated: 0 },
++  }
++  const form = {
++    id: "frm_subagent_q",
++    sessionID: session.id,
++    title: "Question from subagent",
++    fields: [
++      {
++        key: "choice",
++        type: "string",
++        title: "Proceed with operation?",
++        options: [{ value: "yes", label: "Yes" }],
++      },
++    ],
++  }
++  await using setup = await createAppFixture({
++    width: 100,
++    height: 30,
++    config: { animations: false, tabs: { mode: "off" } },
++    args: { sessionID: session.id },
++    fetch: (url) => {
++      if (url.pathname === "/api/session") return json({ data: [session], cursor: {} })
++      if (url.pathname === `/api/session/${session.id}`) return json({ data: session })
++      if (url.pathname === `/api/session/${session.id}/message`) return json({ data: [], cursor: {} })
++      if (url.pathname === `/api/session/${session.id}/inbox`) return json({ data: [] })
++      if (url.pathname === `/api/session/${session.id}/form`) return json({ data: [form] })
++    },
++  })
++  await setup.ready
++  const frame = await setup.waitForFrame((frame) => frame.includes("Question from subagent"))
++  expect(frame).toContain("Question from subagent")
++})
++
++test("displays nested subagent permission prompt when viewing an intermediate subagent session", async () => {
++  const session = {
++    id: "ses_subagent_intermediate",
++    parentID: "ses_parent",
++    title: "Subagent Task",
++    agent: "general",
++    projectID: "proj_test",
++    location: { directory },
++    cost: 0,
++    tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
++    time: { created: 0, updated: 0 },
++  }
++  const grandchild = {
++    id: "ses_grandchild",
++    parentID: session.id,
++    title: "Grandchild Task",
++    agent: "general",
++    projectID: "proj_test",
++    location: { directory },
++    cost: 0,
++    tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
++    time: { created: 1, updated: 1 },
++  }
++  const request = {
++    id: "per_grandchild_cmd",
++    sessionID: grandchild.id,
++    action: "shell",
++    resources: ["pytest -q"],
++    save: ["pytest *"],
++  }
++  await using setup = await createAppFixture({
++    width: 100,
++    height: 30,
++    config: { animations: false, tabs: { mode: "off" } },
++    args: { sessionID: session.id },
++    fetch: (url) => {
++      if (url.pathname === "/api/session") return json({ data: [session, grandchild], cursor: {} })
++      if (url.pathname === `/api/session/${session.id}`) return json({ data: session })
++      if (url.pathname === `/api/session/${grandchild.id}`) return json({ data: grandchild })
++      if (url.pathname === `/api/session/${session.id}/message`) return json({ data: [], cursor: {} })
++      if (url.pathname === `/api/session/${session.id}/inbox`) return json({ data: [] })
++      if (url.pathname === `/api/session/${session.id}/permission`) return json({ data: [] })
++      if (url.pathname === `/api/session/${grandchild.id}/permission`) return json({ data: [request] })
++    },
++  })
++  await setup.ready
++  const frame = await setup.waitForFrame((frame) => frame.includes("Permission required"))
++  expect(frame).toContain("Permission required")
++  expect(frame).toContain("pytest -q")
++})
+diff --git a/packages/tui/test/util/session.test.ts b/packages/tui/test/util/session.test.ts
+index 5a857fb..4f1405b 100644
+--- a/packages/tui/test/util/session.test.ts
++++ b/packages/tui/test/util/session.test.ts
+@@ -1,6 +1,6 @@
+ import type { JobInfo, SessionMessageInfo } from "@opencode/client"
+ import { describe, expect, test } from "bun:test"
+-import { sessionFamily, ownedJobs, scriptLabel } from "../../src/util/session"
++import { sessionFamily, sessionTreeIDs, ownedJobs, scriptLabel } from "../../src/util/session"
+
+ describe("util.session", () => {
+   test("flattens nested subagents from any session in the family", () => {
+@@ -23,6 +23,51 @@ describe("util.session", () => {
+       { session: sessions[6], prefix: "└─ " },
+     ])
+   })
++
++  describe("sessionTreeIDs", () => {
++    const sessions = [
++      { id: "root" },
++      { id: "child-a", parentID: "root" },
++      { id: "grandchild-a", parentID: "child-a" },
++      { id: "great-grandchild-a", parentID: "grandchild-a" },
++      { id: "grandchild-a2", parentID: "child-a" },
++      { id: "child-b", parentID: "root" },
++      { id: "grandchild-b", parentID: "child-b" },
++    ]
++
++    test("root session returns itself and all descendants", () => {
++      expect(sessionTreeIDs(sessions, "root")).toEqual([
++        "root",
++        "child-a",
++        "child-b",
++        "grandchild-a",
++        "grandchild-a2",
++        "grandchild-b",
++        "great-grandchild-a",
++      ])
++    })
++
++    test("child session returns itself and its own descendants excluding parent, siblings, and unrelated branches", () => {
++      expect(sessionTreeIDs(sessions, "child-a")).toEqual([
++        "child-a",
++        "grandchild-a",
++        "grandchild-a2",
++        "great-grandchild-a",
++      ])
++    })
++
++    test("empty list returns [sessionID]", () => {
++      expect(sessionTreeIDs([], "root")).toEqual(["root"])
++    })
++
++    test("handles cycles without infinite loop", () => {
++      const cyclic = [
++        { id: "a", parentID: "b" },
++        { id: "b", parentID: "a" },
++      ]
++      expect(sessionTreeIDs(cyclic, "a")).toEqual(["a", "b"])
++    })
++  })
+ })
+
+ test("ownedJobs follows a subagent job to its child when the child's parent is not loaded", () => {
