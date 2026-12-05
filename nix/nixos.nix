@@ -33,7 +33,7 @@ in
 
   environment.loginShellInit = ''
     if [ -z $DISPLAY ] && [ "$(tty)" = "/dev/tty1" ]; then
-      exec sway
+      exec systemd-cat --identifier=sway sway
     fi
   '';
 
@@ -225,9 +225,6 @@ in
         wl-clipboard
         wofi
       ];
-    extraSessionCommands = ''
-      gnome-keyring-daemon --start
-    '';
   };
 
   programs.wireshark.enable = true;
@@ -251,6 +248,24 @@ in
     automatic-timezoned-geoclue-agent = {
       wantedBy = lib.mkForce [ ];
     };
+  };
+
+  systemd.packages = [ pkgs.gammastep ];
+
+  systemd.user.services = {
+    blueman-applet = {
+      wantedBy = [ "sway-session.target" ];
+      partOf = [ "sway-session.target" ];
+      unitConfig = {
+        StartLimitIntervalSec = 30;
+        StartLimitBurst = 3;
+      };
+      serviceConfig = {
+        Restart = "always";
+        RestartSec = 2;
+      };
+    };
+    gammastep.wantedBy = [ "graphical-session.target" ];
   };
 
   services.avahi.enable = true;

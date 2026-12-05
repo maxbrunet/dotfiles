@@ -200,9 +200,6 @@ in
     "gtk-3.0/settings.ini" = lib.mkIf isLinux {
       source = ../.config/gtk-3.0/settings.ini;
     };
-    "gtk-4.0/settings.ini" = lib.mkIf isLinux {
-      source = ../.config/gtk-4.0/settings.ini;
-    };
     "npm" = {
       source = ../.config/npm;
     };
@@ -265,6 +262,21 @@ in
   };
 
   systemd.user.services = {
+    polkit-gnome-authentication-agent-1 = {
+      Unit = {
+        Description = "Polkit GNOME authentication agent";
+        PartOf = [ "graphical-session.target" ];
+        StartLimitIntervalSec = 30;
+        StartLimitBurst = 3;
+      };
+      Service = {
+        ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
+        Restart = "on-failure";
+        RestartSec = 2;
+      };
+      Install.WantedBy = [ "graphical-session.target" ];
+    };
+
     # https://www.kernel.org/doc/html/latest/userspace-api/sysfs-platform_profile.html
     platform-profile-notify =
       let
@@ -305,6 +317,32 @@ in
           Restart = "on-failure";
           RestartSec = 5;
         };
+      };
+
+    swayidle =
+      let
+        locker = "${pkgs.swaylock}/bin/swaylock --color 475263 --daemonize && ${pkgs.coreutils}/bin/sleep 1";
+      in
+      {
+        Unit = {
+          Description = "Idle management daemon for Wayland";
+          PartOf = [ "graphical-session.target" ];
+          StartLimitIntervalSec = 30;
+          StartLimitBurst = 3;
+        };
+        Service = {
+          ExecStart = lib.concatStringsSep " " [
+            "${pkgs.swayidle}/bin/swayidle"
+            "-w"
+            "timeout 300 '${locker}'"
+            "timeout 600 '${pkgs.sway}/bin/swaymsg \"output * dpms off\"'"
+            "resume '${pkgs.sway}/bin/swaymsg \"output * dpms on\"'"
+            "before-sleep '${locker}'"
+          ];
+          Restart = "on-failure";
+          RestartSec = 2;
+        };
+        Install.WantedBy = [ "sway-session.target" ];
       };
   };
 
