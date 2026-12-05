@@ -49,7 +49,17 @@ in
       gnupg
       gnused
       gnutar
-      librewolf
+      (librewolf.overrideAttrs (old: {
+        # Use a compiled wrapper so TCC attributes screen capture to
+        # LibreWolf instead of the nix bash used by the shell wrapper.
+        # makeBinaryWrapper does not support --run, so native messaging
+        # hosts are not registered. On macOS, they should be installed in
+        # ~/Library/Application Support/librewolf/NativeMessagingHosts.
+        # https://github.com/NixOS/nixpkgs/issues/404782
+        nativeBuildInputs = lib.remove makeWrapper old.nativeBuildInputs ++ [
+          makeBinaryWrapper
+        ];
+      }))
       localsend
       netcat-gnu
       pinentry_mac
