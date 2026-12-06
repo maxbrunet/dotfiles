@@ -120,7 +120,7 @@ My dotfiles collection for a flawless workflow. Starring `zsh`, `nvim`, `zellij`
 
     ```shell
     ssh-keygen -t ed25519 -a 100
-    cat >>~/.ssh/config <<EOF
+    cat >>~/.ssh/config <<'EOF'
     Host *
       SetEnv LC_ALL=C
       UseKeychain yes
@@ -131,9 +131,9 @@ My dotfiles collection for a flawless workflow. Starring `zsh`, `nvim`, `zellij`
 
     ```shell
     # https://github.com/k3d-io/k3d/issues/1082
-    podman machine ssh bash -e <<EOF
+    podman machine ssh bash -e <<'EOF'
     echo 'Delegate=cpuset' | sudo tee -a /etc/systemd/system/user@.service.d/delegate.conf
     sudo systemctl daemon-reload
-    sudo systemctl restart user@\${UID}
+    sudo systemctl restart user@${UID}
     EOF
     ```
