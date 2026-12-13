@@ -20,12 +20,12 @@
     };
   };
   "astrocore" = {
-    version = "v4.0.0";
+    version = "v4.0.1";
     src = fetchFromGitHub {
       owner = "AstroNvim";
       repo = "astrocore";
-      rev = "v4.0.0";
-      hash = "sha256-yAN6+gB4xwKnzqRZ6dsyXYM+wiiReOtyxgQ45T9AYw0=";
+      rev = "v4.0.1";
+      hash = "sha256-p62VQeReyPM2nqZ78yuCPVdDGcS2N4a3tUDyOdC3xb4=";
     };
   };
   "astrolsp" = {
@@ -335,12 +335,12 @@
     };
   };
   "snacks.nvim" = {
-    version = "v2.31.0";
+    version = "v2.32.0";
     src = fetchFromGitHub {
       owner = "folke";
       repo = "snacks.nvim";
-      rev = "v2.31.0";
-      hash = "sha256-NSoZQajyYFGIUCLD1m6FRPgKRsyJSM0IWygg1ofZZBs=";
+      rev = "v2.32.0";
+      hash = "sha256-N51wrhRFnQRDo7f99I8kY/8E6yOdNIq1Q0HRPjnc2gU=";
     };
   };
   "todo-comments.nvim" = {

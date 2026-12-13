@@ -59,12 +59,6 @@ in
         input = "ast-grep-skills";
         subdir = "ast-grep/skills";
         filter.maxDepth = 1;
-        filter.nameRegex = "^ast-grep$";
-      };
-      ast-grep-outline = {
-        input = "ast-grep-skills";
-        subdir = "ast-grep/skills/outline";
-        filter.maxDepth = 1;
       };
       beautiful-rust = {
         input = "beautiful-rust";

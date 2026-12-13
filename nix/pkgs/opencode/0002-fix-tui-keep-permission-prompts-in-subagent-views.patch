@@ -4,17 +4,17 @@ Date: Mon, 23 Nov 2026 10:13:08 +0100
 Subject: [PATCH] fix(tui): keep permission prompts in subagent views
 
 ---
- packages/tui/src/routes/session/index.tsx     | 23 +++--
+ packages/tui/src/routes/session/index.tsx     | 27 ++++--
  packages/tui/src/util/session.ts              | 27 ++++++
  .../test/session-subagent-navigation.test.tsx | 94 +++++++++++++++++++
  packages/tui/test/util/session.test.ts        | 47 +++++++++-
- 4 files changed, 181 insertions(+), 10 deletions(-)
+ 4 files changed, 184 insertions(+), 11 deletions(-)
 
 diff --git a/packages/tui/src/routes/session/index.tsx b/packages/tui/src/routes/session/index.tsx
-index e4f789a..b0cbfc4 100644
+index d840972055598..a7d96046379e4 100644
 --- a/packages/tui/src/routes/session/index.tsx
 +++ b/packages/tui/src/routes/session/index.tsx
-@@ -128,6 +128,7 @@ import { createDelayedPresence } from "../../util/delayed-presence"
+@@ -123,6 +123,7 @@ import { createDelayedPresence } from "../../util/delayed-presence"
  import { SessionLocationMissing } from "./location-missing"
  import { isRecord } from "../../util/record"
  import { parseTodos } from "../../util/todo"
@@ -22,7 +22,7 @@ index e4f789a..b0cbfc4 100644
  import { createHistoryPrepend } from "./history"
  import { context, use, type PendingAction } from "./render-context"
  import { INLINE_TOOL_ICON_WIDTH, InlineToolRow, ReasoningPart, TextPart, toolDisplay } from "./message-parts"
-@@ -204,20 +205,24 @@ export function Session(props: {
+@@ -201,17 +202,24 @@ export function Session(props: {
      epilogue.session({ title, sessionID: session()?.id })
    })
    onCleanup(() => epilogue.session())
@@ -47,7 +47,16 @@ index e4f789a..b0cbfc4 100644
 +  const permissions = createMemo(() =>
 +    treeSessionIDs().flatMap((sessionID) => data.session.permission.list(sessionID) ?? []),
 +  )
-   const promptedPermissions = createMemo(() => (local.permission.mode === "autoaccept" ? [] : permissions()))
+   const promptedPermissions = createMemo(() =>
+-    local.permission.mode === "autoaccept" ? permissions().filter((request) => request.metadata?.required === true) : permissions(),
++    local.permission.mode === "autoaccept"
++      ? permissions().filter((request) => request.metadata?.required === true)
++      : permissions(),
+   )
+   // The shown request stays until it is answered, so a newer one can't take its place under the cursor.
+   const promptedPermission = createMemo((previous?: PermissionRequest) => {
+@@ -220,8 +228,7 @@ export function Session(props: {
+   })
    const forms = createMemo(() => {
      const global = data.session.form.list("global", location()) ?? []
 -    if (session()?.parentID) return global
@@ -57,13 +66,13 @@ index e4f789a..b0cbfc4 100644
        .concat(global)
    })
 diff --git a/packages/tui/src/util/session.ts b/packages/tui/src/util/session.ts
-index 1c881d8..86d0f04 100644
+index 1c881d83ddc8b..86d0f04dbef36 100644
 --- a/packages/tui/src/util/session.ts
 +++ b/packages/tui/src/util/session.ts
 @@ -43,6 +43,33 @@ export function sessionFamily<T extends SessionNode>(sessions: readonly T[], ses
    return walk(root(current).id, [])
  }
-
+ 
 +// The viewed session plus descendants. Ancestors and siblings stay out so a
 +// subagent view does not inherit the parent's blockers, but its own requests
 +// remain visible and auto-acceptable.
@@ -95,10 +104,10 @@ index 1c881d8..86d0f04 100644
    messages: ReadonlyArray<SessionMessageInfo>,
    models: ReadonlyArray<ModelInfo> | undefined,
 diff --git a/packages/tui/test/session-subagent-navigation.test.tsx b/packages/tui/test/session-subagent-navigation.test.tsx
-index 46267a7..d06b536 100644
+index 3cb487e552fc3..5884324f59d1e 100644
 --- a/packages/tui/test/session-subagent-navigation.test.tsx
 +++ b/packages/tui/test/session-subagent-navigation.test.tsx
-@@ -42,3 +42,97 @@ test("Home and End navigate a subagent transcript", async () => {
+@@ -84,3 +84,97 @@ test("Home and End navigate a subagent transcript", async () => {
    setup.mockInput.pressKey("END")
    expect(await setup.waitForFrame((frame) => frame.includes("Message 19"))).not.toContain("Message 0")
  })
@@ -197,7 +206,7 @@ index 46267a7..d06b536 100644
 +  expect(frame).toContain("pytest -q")
 +})
 diff --git a/packages/tui/test/util/session.test.ts b/packages/tui/test/util/session.test.ts
-index 5a857fb..4f1405b 100644
+index 5a857fb34c0fb..4f1405baf98c1 100644
 --- a/packages/tui/test/util/session.test.ts
 +++ b/packages/tui/test/util/session.test.ts
 @@ -1,6 +1,6 @@
@@ -205,7 +214,7 @@ index 5a857fb..4f1405b 100644
  import { describe, expect, test } from "bun:test"
 -import { sessionFamily, ownedJobs, scriptLabel } from "../../src/util/session"
 +import { sessionFamily, sessionTreeIDs, ownedJobs, scriptLabel } from "../../src/util/session"
-
+ 
  describe("util.session", () => {
    test("flattens nested subagents from any session in the family", () => {
 @@ -23,6 +23,51 @@ describe("util.session", () => {
@@ -258,5 +267,5 @@ index 5a857fb..4f1405b 100644
 +    })
 +  })
  })
-
+ 
  test("ownedJobs follows a subagent job to its child when the child's parent is not loaded", () => {
