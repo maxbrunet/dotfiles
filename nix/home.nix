@@ -114,7 +114,6 @@ in
       };
     };
     skills.enableAll = true;
-    targets.cursor.enable = isDarwin;
     targets.opencode.enable = true;
   };
 

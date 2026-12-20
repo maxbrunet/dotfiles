@@ -3,7 +3,6 @@
 {
   environment.systemPackages = with pkgs; [
     argocd-vault-plugin
-    unstable.cursor-cli
     unstable.tuple
   ];
 

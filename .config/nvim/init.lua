@@ -208,14 +208,6 @@ require("lazy").setup({
     opts = {
       provider = "opencode-acp",
       acp_providers = {
-        ["cursor-acp"] = {
-          env = {
-            CURSOR_CONFIG_DIR = os.getenv("CURSOR_CONFIG_DIR"),
-            HOME = os.getenv("HOME"),
-            PATH = os.getenv("PATH"),
-            TAVILY_API_KEY = os.getenv("TAVILY_API_KEY"),
-          },
-        },
         ["opencode-acp"] = {
           env = {
             CO_API_KEY = os.getenv("CO_API_KEY"),
