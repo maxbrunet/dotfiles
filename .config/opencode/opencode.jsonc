@@ -43,21 +43,8 @@
     "uv": { "disabled": true },
     "shfmt": { "disabled": true },
   },
-  "mcp": {
-    "servers": {
-      "tavily": {
-        "type": "remote",
-        "url": "https://mcp.tavily.com/mcp/",
-        "headers": {
-          "Authorization": "Bearer {env:TAVILY_API_KEY}",
-        },
-      },
-    },
-  },
   "permissions": [
     { "action": "external_directory", "resource": "*", "effect": "ask" },
-    { "action": "tavily_tavily_extract", "resource": "*", "effect": "allow" },
-    { "action": "tavily_tavily_search", "resource": "*", "effect": "allow" },
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "ast-grep outline *", "effect": "allow" },
     { "action": "shell", "resource": "git log *", "effect": "allow" },
