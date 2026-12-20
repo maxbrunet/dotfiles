@@ -51,12 +51,18 @@ function parse_snapshot {
 local stub_features = {
   ["nvim-0.12"] = 1,
 }
-vim = { fn = {} }
-vim.fn.has = function(feature)
-  return stub_features[feature] or 0
-end
+local env = {
+  vim = {
+    fn = {
+      has = function(feature)
+        return stub_features[feature] or 0
+      end,
+    },
+  },
+}
 local cjson = require("cjson")
-local snapshot = dofile(arg[1])
+local chunk = assert(loadfile(arg[1], "t", env))
+local snapshot = chunk()
 for _, entry in ipairs(snapshot) do
   print(cjson.encode({
     name = entry[1],
