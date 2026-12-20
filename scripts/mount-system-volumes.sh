@@ -8,7 +8,7 @@ cd "${ROOT_DIR}"
 
 export NIX_CONFIG='experimental-features = nix-command flakes'
 
-readonly LUKS_KEY_FILE='/tmp/cryptroot.key'
+readonly LUKS_KEY_FILE='/run/cryptroot.key'
 
 if [[ -e "${LUKS_KEY_FILE}" || -L "${LUKS_KEY_FILE}" ]]; then
   echo ">>> Error: ${LUKS_KEY_FILE} already exists, remove it and retry." >&2
@@ -28,7 +28,7 @@ cleanup() {
 trap cleanup EXIT
 
 # Create the passphrase file atomically with restrictive permissions. Noclobber
-# makes the open O_EXCL, so it cannot follow a symlink planted in /tmp.
+# makes the open O_EXCL, so it cannot follow a pre-existing symlink.
 if ! (
   umask 077
   set -o noclobber

@@ -10,10 +10,10 @@ readonly HOST="${1?must provide HOST}"
 readonly ROOT_DIR
 readonly HOST_DIR="${ROOT_DIR}/nix/hosts/${HOST}"
 readonly MOUNTPOINT='/mnt'
-readonly LUKS_KEY_FILE='/tmp/cryptroot.key'
+readonly LUKS_KEY_FILE='/run/cryptroot.key'
 
-# Refuse a key file that this script did not create: on a shared install host,
-# another user could have pre-created it to choose the LUKS passphrase.
+# Refuse a key file that this script did not create. /run is root-owned, so an
+# unprivileged user cannot pre-create it; keep the guard as a safety net.
 if [[ -e "${LUKS_KEY_FILE}" || -L "${LUKS_KEY_FILE}" ]]; then
   echo ">>> Error: ${LUKS_KEY_FILE} already exists, remove it and retry." >&2
   exit 1
@@ -42,7 +42,7 @@ cleanup() {
 trap cleanup EXIT
 
 # Create the passphrase file atomically with restrictive permissions. Noclobber
-# makes the open O_EXCL, so it cannot follow a symlink planted in /tmp.
+# makes the open O_EXCL, so it cannot follow a pre-existing symlink.
 if ! (
   umask 077
   set -o noclobber

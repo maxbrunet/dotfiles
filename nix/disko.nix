@@ -1,5 +1,6 @@
 {
   disks ? [ "/dev/sdb" ],
+  keyFile ? "/run/cryptroot.key",
   ...
 }:
 
@@ -41,7 +42,7 @@ in
               settings = {
                 allowDiscards = true;
                 bypassWorkqueues = true;
-                keyFile = "/tmp/cryptroot.key";
+                keyFile = keyFile;
               };
               extraFormatArgs = [
                 "--type"
