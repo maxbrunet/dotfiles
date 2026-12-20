@@ -18,10 +18,6 @@
     agent-skills.inputs.nixpkgs.follows = "nixos";
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
 
-    agentic-nvim-src = {
-      url = "github:carlos-algms/agentic.nvim";
-      flake = false;
-    };
     ast-grep-skills = {
       url = "github:ast-grep/agent-skill";
       flake = false;
@@ -84,7 +80,6 @@
       agent-skills,
       nix-homebrew,
       homebrew-cask,
-      agentic-nvim-src,
       astronvim-src,
       astrocommunity-src,
       ...
@@ -107,30 +102,6 @@
         };
         vimPlugins = prev.vimPlugins.extend (
           _: _: {
-            agentic-nvim = prev.vimUtils.buildVimPlugin {
-              pname = "agentic-nvim";
-              version = agentic-nvim-src.rev;
-              src = agentic-nvim-src;
-              # Only functional when required from the tests runner.
-              # Build the skip list dynamically from lua/agentic/**/*.test.lua
-              # by converting each test file path into its Lua module name.
-              nvimSkipModules = builtins.sort builtins.lessThan (
-                map
-                  (
-                    path:
-                    builtins.replaceStrings [ "/" ] [ "." ] (
-                      prev.lib.strings.removeSuffix ".lua" (
-                        prev.lib.strings.removePrefix "${agentic-nvim-src}/lua/" (toString path)
-                      )
-                    )
-                  )
-                  (
-                    prev.lib.filter (path: prev.lib.strings.hasSuffix ".test.lua" (toString path)) (
-                      prev.lib.filesystem.listFilesRecursive "${agentic-nvim-src}/lua/agentic"
-                    )
-                  )
-              );
-            };
             AstroNvim = prev.vimUtils.buildVimPlugin {
               pname = "AstroNvim";
               version = astronvim-src.rev;

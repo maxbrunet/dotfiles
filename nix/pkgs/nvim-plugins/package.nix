@@ -39,12 +39,9 @@ let
     "nvim-treesitter" = pkgs.vimPlugins.nvim-treesitter;
 
     # User plugins from nixpkgs
-    "agentic.nvim" = vimPlugins.agentic-nvim;
     "d2-vim" = pkgs.vimPlugins.d2-vim;
     "gitlinker.nvim" = vimPlugins.gitlinker-nvim;
     "gruvbox.nvim" = vimPlugins.gruvbox-nvim;
-    "img-clip.nvim" = vimPlugins.img-clip-nvim;
-    "render-markdown.nvim" = vimPlugins.render-markdown-nvim;
     "schemastore.nvim" = vimPlugins.SchemaStore-nvim;
     "smartcolumn.nvim" = vimPlugins.smartcolumn-nvim;
   };

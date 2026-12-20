@@ -126,96 +126,10 @@ require("lazy").setup({
   {
     "AstroNvim/astrocommunity",
     { import = "astrocommunity.git.gitlinker-nvim" },
-    { import = "astrocommunity.media.img-clip-nvim" },
     { import = "astrocommunity.pack.helm" },
     { import = "astrocommunity.pack.json" },
     { import = "astrocommunity.pack.yaml" },
     { import = "astrocommunity.recipes.picker-lsp-mappings" },
-  },
-  {
-    "carlos-algms/agentic.nvim",
-    dependencies = {
-      {
-        "AstroNvim/astrocore",
-        opts = function(_, opts)
-          opts.autocmds = opts.autocmds or {}
-          opts.autocmds.agentic_input = {
-            {
-              event = "FileType",
-              pattern = "AgenticChat",
-              callback = function(args)
-                vim.treesitter.start(args.buf, "markdown")
-              end,
-            },
-            {
-              event = "FileType",
-              pattern = "AgenticInput",
-              callback = function(args)
-                vim.b[args.buf].completion = false
-              end,
-            },
-          }
-
-          local prefix = "<Leader>a"
-          local icon = require("astroui").get_icon("Agentic", 1, true)
-          local common_mappings = {
-            ["<CR>"] = { function() require("agentic").toggle() end, "Toggle chat" },
-            ["n"] = { function() require("agentic").new_session() end, "New session" },
-            ["r"] = { function() require("agentic").restore_session() end, "Restore session" },
-          }
-          local mode_mappings = {
-            n = vim.tbl_extend("force", common_mappings, {
-              ["a"] = { function() require("agentic").add_selection_or_file_to_context() end, "Add file to context" },
-              ["d"] = { function() require("agentic").add_current_line_diagnostics() end, "Add current line diagnostic to context" },
-              ["D"] = { function() require("agentic").add_buffer_diagnostics() end, "Add all buffer diagnostics to context" },
-            }),
-            v = vim.tbl_extend("force", common_mappings, {
-              ["a"] = { function() require("agentic").add_selection_or_file_to_context() end, "Add selection to context" },
-            }),
-          }
-          for mode, mappings in pairs(mode_mappings) do
-            opts.mappings[mode][prefix] = { desc = icon .. "Agentic" }
-            for suffix, spec in pairs(mappings) do
-              opts.mappings[mode][prefix .. suffix] = { spec[1], desc = spec[2] }
-            end
-          end
-        end,
-      },
-      { "AstroNvim/astroui", opts = { icons = { Agentic = "" } } },
-      {
-        "hakonharnes/img-clip.nvim",
-        opts = {
-          default = {
-            -- https://github.com/hakonharnes/img-clip.nvim/issues/133
-            drag_and_drop = { insert_mode = false },
-          },
-        },
-      },
-      {
-        "MeanderingProgrammer/render-markdown.nvim",
-        cmd = "RenderMarkdown",
-        ft = function()
-          local plugin = require("lazy.core.config").spec.plugins["render-markdown.nvim"]
-          local opts = require("lazy.core.plugin").values(plugin, "opts", false)
-          local default = require("render-markdown").default
-          opts.file_types = require("astrocore").list_insert_unique(
-            opts.file_types or default.file_types, { "AgenticChat" }
-          )
-          return opts.file_types
-        end,
-      },
-    },
-    opts = {
-      provider = "opencode-acp",
-      acp_providers = {
-        ["opencode-acp"] = {
-          env = {
-            CO_API_KEY = os.getenv("CO_API_KEY"),
-            TAVILY_API_KEY = os.getenv("TAVILY_API_KEY"),
-          },
-        },
-      },
-    },
   },
   { "ellisonleao/gruvbox.nvim" },
   { "terrastruct/d2-vim",      ft = { "d2" } },
@@ -224,8 +138,6 @@ require("lazy").setup({
     event = { "InsertEnter", "User AstroFile" },
     opts = {
       disabled_filetypes = {
-        "AgenticChat",
-        "AgenticInput",
         "help",
         "neo-tree",
         "snacks_dashboard",

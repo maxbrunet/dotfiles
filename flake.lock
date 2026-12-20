@@ -20,22 +20,6 @@
         "type": "github"
       }
     },
-    "agentic-nvim-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797764153,
-        "narHash": "sha256-JtlgEvHhnO75LKJ/lK67gZ91Av1mzE5JtIlp826p4vo=",
-        "owner": "carlos-algms",
-        "repo": "agentic.nvim",
-        "rev": "de37e3f8364ce6b297f6f8087bde1107a682b7a7",
-        "type": "github"
-      },
-      "original": {
-        "owner": "carlos-algms",
-        "repo": "agentic.nvim",
-        "type": "github"
-      }
-    },
     "ast-grep-skills": {
       "flake": false,
       "locked": {
@@ -418,7 +402,6 @@
     "root": {
       "inputs": {
         "agent-skills": "agent-skills",
-        "agentic-nvim-src": "agentic-nvim-src",
         "ast-grep-skills": "ast-grep-skills",
         "astrocommunity-src": "astrocommunity-src",
         "astronvim-src": "astronvim-src",
