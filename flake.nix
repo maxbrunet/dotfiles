@@ -92,6 +92,11 @@
     let
       inherit (nixos) lib;
       overlayPkgs = final: prev: {
+        # https://github.com/NixOS/nixpkgs/pull/598510
+        blueman = prev.unstable.blueman.overrideAttrs (old: {
+          # https://github.com/NixOS/nixpkgs/pull/598522
+          buildInputs = (old.buildInputs or [ ]) ++ [ final.polkit ];
+        });
         # https://github.com/NixOS/nixpkgs/issues/507531
         direnv = prev.direnv.overrideAttrs { doCheck = !prev.stdenv.hostPlatform.isDarwin; };
         opencode-magic-context = final.callPackage ./nix/pkgs/opencode-magic-context {
