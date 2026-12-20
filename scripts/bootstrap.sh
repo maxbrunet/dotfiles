@@ -30,6 +30,11 @@ if [[ "${PASSWORD}" != "${PASSWORD2}" ]]; then
   exit 1
 fi
 
+if [[ ${#PASSWORD} -lt 12 ]]; then
+  echo ">>> Error: password must be at least 12 characters." >&2
+  exit 1
+fi
+
 TMP_DIR="$(mktemp -d)"
 readonly TMP_DIR
 KEY_FILE_CREATED=0
