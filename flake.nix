@@ -277,10 +277,14 @@
                 runtimeInputs = with pkgs; [
                   bash
                   coreutils
+                  git
                   nix
                 ];
                 text = ''
                   set -euo pipefail
+
+                  ROOT="''${REPO_ROOT:-$(git rev-parse --show-toplevel)}"
+                  cd "$ROOT"
 
                   echo '>>> Updating pinned inputs...'
                   scripts/update-pinned-flake-inputs.sh "$@"
