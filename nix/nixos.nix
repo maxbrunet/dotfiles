@@ -168,6 +168,14 @@ in
     RestartSec = 3;
   };
 
+  networking.firewall.extraInputRules = ''
+    # LocalSend
+    tcp dport 53317 accept
+    udp dport 53317 accept
+    ip6 saddr { fe80::/10, fc00::/7 } tcp dport 53317 accept
+    ip6 saddr { fe80::/10, fc00::/7 } udp dport 53317 accept
+  '';
+
   networking.wireless.iwd.enable = true;
 
   nix.channel.enable = false;
@@ -189,6 +197,8 @@ in
   programs.gnupg.agent.enable = true;
 
   programs.localsend.enable = true;
+  # LocalSend opens 53317 on all interfaces by default, including public IPv6.
+  programs.localsend.openFirewall = false;
 
   programs.seahorse.enable = true;
 
