@@ -20,12 +20,12 @@
     };
   };
   "astrocore" = {
-    version = "v4.0.1";
+    version = "v4.0.3";
     src = fetchFromGitHub {
       owner = "AstroNvim";
       repo = "astrocore";
-      rev = "v4.0.1";
-      hash = "sha256-p62VQeReyPM2nqZ78yuCPVdDGcS2N4a3tUDyOdC3xb4=";
+      rev = "v4.0.3";
+      hash = "sha256-gBzmtAODVR8wzBj+8EoKYEQnFbECmCkYP5s7cpeDcVY=";
     };
   };
   "astrolsp" = {
@@ -200,12 +200,12 @@
     };
   };
   "none-ls.nvim" = {
-    version = "df7be04";
+    version = "838f6f9";
     src = fetchFromGitHub {
       owner = "nvimtools";
       repo = "none-ls.nvim";
-      rev = "df7be04d6de5781cc5546168aedbae854987f495";
-      hash = "sha256-TXbG7lLIuDVmQPoZX4C6qArTv+2hFfX17fSL9zWMhuU=";
+      rev = "838f6f9df491bf0d3e5afc91866a052ed5d6e680";
+      hash = "sha256-ewbCo9JFEBt9ksPcPi5mKgZ79l03ZOxEAg+lPLaGGus=";
     };
   };
   "nui.nvim" = {
@@ -227,12 +227,12 @@
     };
   };
   "nvim-dap" = {
-    version = "cfa2d58";
+    version = "844fb68";
     src = fetchFromGitHub {
       owner = "mfussenegger";
       repo = "nvim-dap";
-      rev = "cfa2d58f4537aca6ca83e2de1a0d9f1491121264";
-      hash = "sha256-9T6EL8mZ1rddDXBNvkh68jQSKK1bhi73IvyD6v464x8=";
+      rev = "844fb68fb8716fb85e68e133668f4f195ac7aa5f";
+      hash = "sha256-Niy5bMAILa6TGH3uNyni7HGoiMdW4Zv4jdq5422R4i0=";
     };
   };
   "nvim-dap-ui" = {
@@ -254,12 +254,12 @@
     };
   };
   "nvim-lspconfig" = {
-    version = "v2.13.0";
+    version = "v2.14.0";
     src = fetchFromGitHub {
       owner = "neovim";
       repo = "nvim-lspconfig";
-      rev = "v2.13.0";
-      hash = "sha256-FywWiEGEuauWQzOONBLwxzc5cPfrMT/v2b6CTcYj7Nw=";
+      rev = "v2.14.0";
+      hash = "sha256-nQDbHD1Pu3GeyKj3/DTAfKRDEigRdNgxtEIgF45JGow=";
     };
   };
   "nvim-nio" = {
@@ -272,12 +272,12 @@
     };
   };
   "nvim-treesitter" = {
-    version = "52773f0";
+    version = "194492a";
     src = fetchFromGitHub {
       owner = "nvim-treesitter";
       repo = "nvim-treesitter";
-      rev = "52773f0d13a0c11d0c3ef33c14ab6ecc1c17148b";
-      hash = "sha256-30qOzooNxnslxwWZ1nNo59beAn5FVOCutBNLkvd1uzI=";
+      rev = "194492ac65136f5ad94e1815624cc8c2c59851c1";
+      hash = "sha256-Rw3NbqtgvwuOHHBVzz7SvJDqjNGvSNUhtoWbUxCjf7Q=";
     };
   };
   "nvim-treesitter-textobjects" = {
@@ -290,12 +290,12 @@
     };
   };
   "nvim-ts-autotag" = {
-    version = "d7220b5";
+    version = "dbecc3d";
     src = fetchFromGitHub {
       owner = "windwp";
       repo = "nvim-ts-autotag";
-      rev = "d7220b55e16ed3c04e88086256def5d282429493";
-      hash = "sha256-L0A0at16v8SrylDAaRzUyU/H2vgd7zrT2WP+Ofgiv7s=";
+      rev = "dbecc3dacf47cfb6a68c444fc2243034986a61ee";
+      hash = "sha256-3u0NXsegCDprjSXQa8TKe68IEZ199prz6BMVp959rGY=";
     };
   };
   "nvim-window-picker" = {

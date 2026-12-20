@@ -27,7 +27,7 @@
       flake = false;
     };
     astronvim-src = {
-      url = "github:AstroNvim/AstroNvim/v7.0.0";
+      url = "github:AstroNvim/AstroNvim/v7.1.3";
       flake = false;
     };
     astrocommunity-src = {
@@ -55,7 +55,7 @@
       flake = false;
     };
     compound-engineering-plugin = {
-      url = "github:EveryInc/compound-engineering-plugin/compound-engineering-v3.40.0";
+      url = "github:EveryInc/compound-engineering-plugin/compound-engineering-v3.41.0";
       flake = false;
     };
     google-skills = {
