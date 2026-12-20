@@ -283,6 +283,18 @@ in
   services.fwupd.enable = true;
   services.fwupd.package = pkgs.fwupd;
 
+  # Require authentication for fwupd updates that are otherwise allowed without it.
+  security.polkit.extraConfig = ''
+    polkit.addRule(function(action, subject) {
+      if ((action.id == "org.freedesktop.fwupd.update-internal" ||
+           action.id == "org.freedesktop.fwupd.update-internal-trusted" ||
+           action.id == "org.freedesktop.fwupd.update-hotplug-trusted") &&
+          subject.local && subject.active) {
+        return polkit.Result.AUTH_ADMIN_KEEP;
+      }
+    });
+  '';
+
   services.gnome.gcr-ssh-agent.enable = true;
   services.gnome.gnome-keyring.enable = true;
 
