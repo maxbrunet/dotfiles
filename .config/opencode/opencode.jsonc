@@ -1,7 +1,7 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "compaction": { "auto": false }, // Replaced by Magic Context
-  "model": "cohere/north-mini-code-1-0",
+  "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
   "agents": {
     "plan": {
       "permissions": [
@@ -56,7 +56,7 @@
   "plugins": ["./packages/@cortexkit/opencode-magic-context"],
   "policies": [
     { "action": "provider.use", "resource": "*", "effect": "deny" },
-    { "action": "provider.use", "resource": "cohere", "effect": "allow" },
+    { "action": "provider.use", "resource": "openrouter", "effect": "allow" },
   ],
   "update": "disable",
   "websearch": { "provider": "tavily" },

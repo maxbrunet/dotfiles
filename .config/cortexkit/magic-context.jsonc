@@ -3,13 +3,13 @@
   "auto_update": false,
   "historian": {
     "maxTokens": 65536,
-    "opencode": { "model": "cohere/north-mini-code-1-0" },
+    "opencode": { "model": "openrouter/deepseek/deepseek-v4.1-flash-1214" },
   },
   "embedding": {
     "provider": "openai-compatible",
-    "endpoint": "https://api.cohere.com/compatibility/v1",
-    "api_key": "{env:CO_API_KEY}",
-    "model": "embed-v5.0-fast",
+    "endpoint": "https://openrouter.ai/api/v1",
+    "api_key": "{env:OPENROUTER_API_KEY}",
+    "model": "cohere/embed-5-fast",
   },
   "memory": { "enabled": false, "auto_search": { "enabled": false } },
   "dreamer": { "disable": true, "inject_docs": false },
