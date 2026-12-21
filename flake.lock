@@ -422,7 +422,24 @@
         "nixos-unstable": "nixos-unstable",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
-        "oh-my-zsh": "oh-my-zsh"
+        "oh-my-zsh": "oh-my-zsh",
+        "security-audit-skill": "security-audit-skill"
+      }
+    },
+    "security-audit-skill": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797511839,
+        "narHash": "sha256-Q1M/AmIcco/0g8SUjOsh2ySOx/I0bWPSLvU85pMOVTY=",
+        "owner": "cloudflare",
+        "repo": "security-audit-skill",
+        "rev": "ff8913ca900023b4b50b7d0db54fb9c321d7d29f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "cloudflare",
+        "repo": "security-audit-skill",
+        "type": "github"
       }
     }
   },

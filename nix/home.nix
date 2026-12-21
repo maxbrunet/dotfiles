@@ -112,6 +112,11 @@ in
           + ")";
         idPrefix = "google";
       };
+      security-audit-skill = {
+        input = "security-audit-skill";
+        subdir = "skills";
+        filter.maxDepth = 1;
+      };
     };
     skills.enableAll = true;
     targets.opencode.enable = true;

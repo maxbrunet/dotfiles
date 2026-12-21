@@ -66,6 +66,10 @@
       url = "github:ohmyzsh/ohmyzsh";
       flake = false;
     };
+    security-audit-skill = {
+      url = "github:cloudflare/security-audit-skill";
+      flake = false;
+    };
   };
 
   outputs =
