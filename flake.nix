@@ -112,6 +112,22 @@
               pname = "astrocommunity";
               version = astrocommunity-src.rev;
               src = astrocommunity-src;
+              # chore(main): release 21.0.0
+              # https://github.com/AstroNvim/astrocommunity/pull/1752
+              patches = [
+                # fix(pack): use before_init for schemastore jsonls/yamlls
+                # https://github.com/AstroNvim/astrocommunity/pull/1789
+                (prev.fetchpatch2 {
+                  url = "https://github.com/AstroNvim/astrocommunity/commit/0fe138adb0eec06263f1b4f2dfdce30f2efd91d3.patch?full_index=1";
+                  hash = "sha256-z63dX5XTmhtqHrx6q7eJPnKv0UBo5GPqvoPgyMq5+0M=";
+                })
+                # feat!: astronvim v6 compatible
+                # https://github.com/AstroNvim/astrocommunity/issues/1730
+                (prev.fetchpatch2 {
+                  url = "https://github.com/AstroNvim/astrocommunity/commit/39edda038177a8b8d4838536160cfbd006b540dc.patch?full_index=1";
+                  hash = "sha256-s5dNxEtnuQdrALrfVZZr/EBVAJoVaO/ZApjCTbQ/F0M=";
+                })
+              ];
               doCheck = false;
             };
           }
