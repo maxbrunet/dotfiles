@@ -3,7 +3,7 @@ From: Maor Lipchuk <7034637+maorlipchuk@users.noreply.github.com>
 Date: Thu, 5 Nov 2026 11:55:18 +0200
 Subject: [PATCH] fix(tui): auto-approve background tab permissions
 
-Backport of upstream PR #62043 to v2.5.0. Preserves the metadata.required guard in the client-level autoaccept effect.
+Backport of upstream PR #62043 to v2.6.7. Preserves the metadata.required guard in the client-level autoaccept effect.
 ---
  packages/tui/src/app.tsx                      | 48 ++++++++++
  packages/tui/src/routes/session/index.tsx     | 18 ----
@@ -12,10 +12,10 @@ Backport of upstream PR #62043 to v2.5.0. Preserves the metadata.required guard 
  create mode 100644 packages/tui/test/background-autoaccept.test.ts
 
 diff --git a/packages/tui/src/app.tsx b/packages/tui/src/app.tsx
-index 5cfb935..da439ee 100644
+index 16b7574..e4df46e 100644
 --- a/packages/tui/src/app.tsx
 +++ b/packages/tui/src/app.tsx
-@@ -527,6 +527,54 @@ function App() {
+@@ -520,6 +520,54 @@ function App() {
    const plugins = usePlugin()
    const clipboard = useClipboard()
    const terminalEnvironment = useTuiTerminalEnvironment()
@@ -71,10 +71,10 @@ index 5cfb935..da439ee 100644
    let disposed = false
    // OpenTUI draws Markdown prose natively, so the first thought or code fence would start the tree-sitter worker
 diff --git a/packages/tui/src/routes/session/index.tsx b/packages/tui/src/routes/session/index.tsx
-index 0445c22..9bf4b97 100644
+index f4c32d7..2b89722 100644
 --- a/packages/tui/src/routes/session/index.tsx
 +++ b/packages/tui/src/routes/session/index.tsx
-@@ -305,24 +305,6 @@ export function Session(props: {
+@@ -324,24 +324,6 @@ export function Session(props: {
    const scrollAcceleration = createMemo(() => getScrollAcceleration(config))
    const toast = useToast()
    const restorePrompt = usePromptRestore()
@@ -98,7 +98,7 @@ index 0445c22..9bf4b97 100644
 -  })
    const editor = useEditorContext()
    const [rowsSynced, setRowsSynced] = createSignal(false)
-   const rows = createSessionRows(
+   let pendingWindow: { oldest?: string; first?: SessionRow; start: number; end?: number } | undefined
 diff --git a/packages/tui/test/background-autoaccept.test.ts b/packages/tui/test/background-autoaccept.test.ts
 new file mode 100644
 index 0000000..cb08ff3

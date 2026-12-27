@@ -73,7 +73,7 @@ let
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "opencode-magic-context";
-  version = "0.49.153";
+  version = "0.49.178";
 
   __structuredAttrs = true;
   strictDeps = true;
@@ -82,7 +82,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     owner = "cortexkit";
     repo = "magic-context";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-l8O5FqCs9PrVu6IKBl4uR6u0ruoO4F/KA/VWeMq/1Q4=";
+    hash = "sha256-8k0/bxR79OLO3Mrsy327JLCLWXqf84anWFKuD7rhHwg=";
   };
 
   nativeBuildInputs = [

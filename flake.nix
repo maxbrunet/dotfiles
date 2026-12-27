@@ -51,7 +51,7 @@
       flake = false;
     };
     compound-engineering-plugin = {
-      url = "github:EveryInc/compound-engineering-plugin/compound-engineering-v3.41.0";
+      url = "github:EveryInc/compound-engineering-plugin/compound-engineering-v3.42.0";
       flake = false;
     };
     google-skills = {
