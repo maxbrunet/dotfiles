@@ -166,6 +166,8 @@ in
     ExecStartPre = "${lib.getExe pkgs.getent} hosts api.beacondb.net";
     Restart = "on-failure";
     RestartSec = 3;
+    RestartSteps = 4;
+    RestartMaxDelaySec = "24s";
   };
 
   networking.firewall.extraInputRules = ''

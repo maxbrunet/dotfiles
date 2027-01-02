@@ -51,7 +51,7 @@
       flake = false;
     };
     compound-engineering-plugin = {
-      url = "github:EveryInc/compound-engineering-plugin/compound-engineering-v3.42.0";
+      url = "github:EveryInc/compound-engineering-plugin/compound-engineering-v3.44.1";
       flake = false;
     };
     google-skills = {
@@ -94,6 +94,12 @@
         });
         # https://github.com/NixOS/nixpkgs/issues/507531
         direnv = prev.direnv.overrideAttrs { doCheck = !prev.stdenv.hostPlatform.isDarwin; };
+        # https://github.com/NixOS/nixpkgs/pull/607275
+        python314 = prev.python314 // {
+          doc = prev.python314.doc.overrideAttrs (_: {
+            preBuildSphinx = "ln -s Doc/tools tools";
+          });
+        };
         opencode-magic-context = final.callPackage ./nix/pkgs/opencode-magic-context {
           # Unstable provides bun >= 1.4.0 and the opencode canonicalization
           # scripts of the version in use
