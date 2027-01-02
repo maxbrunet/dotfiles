@@ -172,11 +172,13 @@ in
 
   networking.firewall.extraInputRules = ''
     # LocalSend
-    tcp dport 53317 accept
-    udp dport 53317 accept
+    meta nfproto ipv4 tcp dport 53317 accept
+    meta nfproto ipv4 udp dport 53317 accept
     ip6 saddr { fe80::/10, fc00::/7 } tcp dport 53317 accept
     ip6 saddr { fe80::/10, fc00::/7 } udp dport 53317 accept
   '';
+
+  networking.nftables.enable = true;
 
   networking.wireless.iwd.enable = true;
 
